@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Tappy Gilmore">
     <meta name="theme-color" content="#14202c">
     <title>TappyGilmore</title>
@@ -34,15 +34,14 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         color: var(--white);
       }
-      /* Below the status bar: where the phone draws the page under a see-through one (Safari, and the Home Screen on
-         newer iOS, whatever the status bar style says), the clock and battery would sit on the HUD's top bar. The
-         status bar's band is ink. Elsewhere the inset is 0. */
+      /* Edge to edge, as the iOS app: the status bar's see-through and the game runs under the clock and the home bar.
+         The game keeps its buttons clear of them itself (UI/SafeArea: the page's env(safe-area-inset-*) through
+         TGPage.jslib's TG_SafeInset), as the app does with the phone's safe area. */
       #game {
         position: absolute;
         inset: 0;
-        top: env(safe-area-inset-top, 0px);
         margin: auto;
-        height: calc(100% - env(safe-area-inset-top, 0px));
+        height: 100%;
         width: 100%;
       }
       @media (min-aspect-ratio: 3/4) {
@@ -115,6 +114,33 @@
     </div>
     <div id="upright">Turn your phone upright to play.</div>
     <script>
+      // On iOS 26 an app on the Home Screen with a see-through status bar is drawn from the top of the screen but laid out
+      // one status bar short of its bottom (WebKit bug 301108): a strip of the page's ink under the game. There, upright,
+      // the page is made as tall as the screen. Only that: the page under the status bar (its top inset) and short of the
+      // screen by just that much. A browser tab, a computer, an icon added with a solid status bar (the page below it,
+      // no top inset) or an iOS that's fixed (as tall as the screen already) is left as it is.
+      var topProbe = document.createElement("div");
+      topProbe.style.cssText = "position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none;" +
+        "height:env(safe-area-inset-top,0px)";
+      document.body.appendChild(topProbe);
+      function fillScreen() {
+        var root = document.documentElement;
+        var body = document.body;
+        var standalone = navigator.standalone === true;
+        var upright = window.innerWidth < window.innerHeight;
+        var top = topProbe.getBoundingClientRect().height;
+        var short = screen.height - window.innerHeight;
+        var stretch = standalone && /iPhone|iPod/.test(navigator.userAgent) && upright && top > 0 && Math.abs(short - top) <= 2;
+        root.style.height = stretch ? screen.height + "px" : "";
+        body.style.position = stretch ? "absolute" : "";
+        body.style.height = stretch ? screen.height + "px" : "";
+        body.style.bottom = stretch ? "auto" : "";
+      }
+      fillScreen();
+      window.addEventListener("resize", fillScreen);
+      window.addEventListener("orientationchange", fillScreen);
+      window.addEventListener("pageshow", fillScreen);
+
       var canvas = document.querySelector("#unity-canvas");
       var statusLine = document.querySelector("#status");
       var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -132,9 +158,9 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/848ebd69d6dfe3c9f4a0e7c52bf3c453.data.unityweb",
-        frameworkUrl: buildUrl + "/257520f01157f7fb8a8a5589fbf20bc9.framework.js.unityweb",
-        codeUrl: buildUrl + "/8e145fc87c63cf6bef4bca74e6256181.wasm.unityweb",
+        dataUrl: buildUrl + "/451aff471b065bd84c380c885336e6f5.data.unityweb",
+        frameworkUrl: buildUrl + "/c3d912ec7e58b6904987498c321c89d6.framework.js.unityweb",
+        codeUrl: buildUrl + "/833aac2f70a2399af402cec15bc0219a.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Frizame",
         productName: "TappyGilmore",
@@ -147,7 +173,7 @@
       };
 
       var script = document.createElement("script");
-      script.src = buildUrl + "/edc6e02aad496b7682da19e2ffac7a4c.loader.js";
+      script.src = buildUrl + "/e54ba590a8a1eabb4ff06cd771ff7e07.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
           document.querySelector("#fill").style.width = Math.round(100 * progress) + "%";
