@@ -132,9 +132,9 @@
       var buildUrl = "Build";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/a240f19c0949c191ac316065f4d553ac.data.unityweb",
+        dataUrl: buildUrl + "/0015d7a4ff3ab0f008211e9f75192d3e.data.unityweb",
         frameworkUrl: buildUrl + "/257520f01157f7fb8a8a5589fbf20bc9.framework.js.unityweb",
-        codeUrl: buildUrl + "/fb375b43fa24b2de89e934f420d1dde2.wasm.unityweb",
+        codeUrl: buildUrl + "/8df4a6f1d1a14475dd69a66a37a12d28.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Frizame",
         productName: "TappyGilmore",
@@ -147,7 +147,7 @@
       };
 
       var script = document.createElement("script");
-      script.src = buildUrl + "/56b809f7e60155d5a39a4b1e9ffc0886.loader.js";
+      script.src = buildUrl + "/0daed3972587a9f26ab5aa2ce9a31db1.loader.js";
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
           document.querySelector("#fill").style.width = Math.round(100 * progress) + "%";
